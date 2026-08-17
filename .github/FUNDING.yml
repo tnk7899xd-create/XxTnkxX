@@ -1,0 +1,9 @@
+# Example FUNDING.yml — replace values with your actual accounts/URLs
+github: ['tnk7899xd']         # GitHub Sponsors usernames (up to 4)
+patreon: 'your-patreon-name'  # Patreon username
+open_collective: 'org-name'   # Open Collective slug
+ko_fi: 'your-kofi-name'       # Ko-fi username
+buy_me_a_coffee: 'your-bmc'   # Buy Me a Coffee username
+custom:
+  - 'https://example.com/sponsor1'
+  - 'https://example.com/sponsor2'
