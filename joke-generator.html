@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Joke Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .joke-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 8px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1em;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .joke-text {
+            font-style: italic;
+            color: #555;
+        }
+
+        .punchline {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .copy-btn {
+            background: #28a745;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .loading {
+            display: none;
+            color: #667eea;
+            font-size: 1.2em;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .joke-type {
+            margin: 20px 0;
+        }
+
+        .joke-type label {
+            margin-right: 15px;
+            font-size: 0.95em;
+        }
+
+        .joke-type input[type="radio"] {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>😂 Joke Generator</h1>
+        
+        <div class="joke-type">
+            <label>
+                <input type="radio" name="type" value="general" checked> General
+            </label>
+            <label>
+                <input type="radio" name="type" value="programming"> Programming
+            </label>
+            <label>
+                <input type="radio" name="type" value="knock-knock"> Knock Knock
+            </label>
+        </div>
+
+        <div class="joke-box" id="jokeBox">
+            Click "Get Joke" to start laughing! 🎉
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="copied" class="success" style="display: none;">Copied to clipboard! ✓</div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Fetching a joke...</p>
+        </div>
+
+        <div class="button-group">
+            <button onclick="getJoke()">Get Joke</button>
+            <button class="copy-btn" onclick="copyJoke()">Copy Joke</button>
+        </div>
+    </div>
+
+    <script>
+        let currentJoke = '';
+
+        async function getJoke() {
+            const jokeBox = document.getElementById('jokeBox');
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            const button = document.querySelector('button');
+            const jokeType = document.querySelector('input[name="type"]:checked').value;
+
+            loading.style.display = 'block';
+            errorDiv.style.display = 'none';
+            button.disabled = true;
+
+            try {
+                let url;
+
+                // Select API based on joke type
+                if (jokeType === 'programming') {
+                    url = 'https://official-joke-api.appspot.com/jokes/programming/random';
+                } else if (jokeType === 'knock-knock') {
+                    url = 'https://official-joke-api.appspot.com/jokes/knock-knock/random';
+                } else {
+                    url = 'https://official-joke-api.appspot.com/random_joke';
+                }
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                // Handle array response (for programming/knock-knock jokes)
+                const jokeData = Array.isArray(data) ? data[0] : data;
+
+                // Format the joke
+                let jokeText = `<div class="joke-text">${jokeData.setup}</div>`;
+                if (jokeData.delivery) {
+                    jokeText += `<div class="punchline">${jokeData.delivery}</div>`;
+                } else if (jokeData.punchline) {
+                    jokeText += `<div class="punchline">${jokeData.punchline}</div>`;
+                }
+
+                jokeBox.innerHTML = jokeText;
+                currentJoke = `${jokeData.setup}\n${jokeData.delivery || jokeData.punchline}`;
+
+                errorDiv.style.display = 'none';
+            } catch (error) {
+                console.error('Error fetching joke:', error);
+                errorDiv.textContent = `Error: ${error.message}. Please try again.`;
+                errorDiv.style.display = 'block';
+                jokeBox.innerHTML = '😔 Failed to fetch a joke. Please try again!';
+            } finally {
+                loading.style.display = 'none';
+                button.disabled = false;
+            }
+        }
+
+        function copyJoke() {
+            if (!currentJoke) {
+                alert('Please get a joke first!');
+                return;
+            }
+
+            navigator.clipboard.writeText(currentJoke).then(() => {
+                const copiedDiv = document.getElementById('copied');
+                copiedDiv.style.display = 'block';
+                setTimeout(() => {
+                    copiedDiv.style.display = 'none';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy joke to clipboard');
+            });
+        }
+
+        // Load a joke on page load
+        window.addEventListener('load', getJoke);
+    </script>
+</body>
+</html>
